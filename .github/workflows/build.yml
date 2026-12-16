@@ -50,8 +50,8 @@ jobs:
           sudo ln -sf /usr/bin/python2 /usr/bin/python
           df -h
 
-      - name: Cache ccache
-        uses: actions/cache@v4
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
         with:
           path: .ccache
           key: ccache-${{ github.run_id }}
@@ -100,3 +100,12 @@ jobs:
           path: ${{ github.workspace }}/lineage/out/target/product/j1x3g/lineage-14.1-*.zip
           if-no-files-found: error
           retention-days: 14
+
+      # actions/cache saves only on success; save the compiler cache even on failure
+      - name: Save ccache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-${{ github.run_id }}
