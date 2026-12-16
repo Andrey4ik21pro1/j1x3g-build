@@ -23,7 +23,7 @@ jobs:
         uses: easimon/maximize-build-space@master
         with:
           root-reserve-mb: 2048
-          swap-size-mb: 2048
+          swap-size-mb: 4096
           remove-dotnet: 'true'
           remove-android: 'true'
           remove-haskell: 'true'
@@ -47,42 +47,46 @@ jobs:
           sudo update-alternatives --set java /usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java
           sudo update-alternatives --set javac /usr/lib/jvm/java-8-openjdk-amd64/bin/javac
           sudo ln -sf /usr/bin/python2 /usr/bin/python
+          df -h
 
       - name: Cache ccache
         uses: actions/cache@v4
         with:
-          path: ~/.ccache
+          path: .ccache
           key: ccache-${{ github.run_id }}
           restore-keys: |
             ccache-
 
       - name: Initialize LineageOS source
         run: |
-          mkdir -p ~/bin ~/android/lineage
-          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
-          chmod a+x ~/bin/repo
+          # The maximized disk volume is mounted at $GITHUB_WORKSPACE,
+          # so the source tree must live inside the workspace.
+          mkdir -p "$HOME/bin" "$GITHUB_WORKSPACE/lineage"
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > "$HOME/bin/repo"
+          chmod a+x "$HOME/bin/repo"
           export PATH="$HOME/bin:$PATH"
           export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
-          export USE_CCACHE=1
-          export CCACHE_DIR="$HOME/.ccache"
-          cd ~/android/lineage
+          cd "$GITHUB_WORKSPACE/lineage"
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
           git config --global color.ui false
           repo init --depth=1 -u https://github.com/LineageOS/android.git -b cm-14.1
+          cp .repo/repo/repo "$HOME/bin/repo"
           mkdir -p .repo/local_manifests
           cp "$GITHUB_WORKSPACE/local_manifest.xml" .repo/local_manifests/j1x3g.xml
           repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
+          df -h
 
       - name: Build LineageOS 14.1
         run: |
           export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
           export PATH="$HOME/bin:$PATH"
           export USE_CCACHE=1
-          export CCACHE_DIR="$HOME/.ccache"
-          cd ~/android/lineage
+          export CCACHE_DIR="$GITHUB_WORKSPACE/.ccache"
+          mkdir -p "$CCACHE_DIR"
+          cd "$GITHUB_WORKSPACE/lineage"
           if [ -x prebuilts/misc/linux-x86/ccache/ccache ]; then
-            prebuilts/misc/linux-x86/ccache/ccache -M 2G
+            prebuilts/misc/linux-x86/ccache/ccache -M 5G
           fi
           source build/envsetup.sh
           lunch lineage_j1x3g-userdebug
@@ -92,6 +96,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lineage-14.1-j1x3g
-          path: ~/android/lineage/out/target/product/j1x3g/lineage-14.1-*.zip
+          path: ${{ github.workspace }}/lineage/out/target/product/j1x3g/lineage-14.1-*.zip
           if-no-files-found: error
           retention-days: 14
