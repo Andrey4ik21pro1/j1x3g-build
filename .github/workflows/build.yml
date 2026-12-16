@@ -48,6 +48,12 @@ jobs:
           sudo update-alternatives --set java /usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java
           sudo update-alternatives --set javac /usr/lib/jvm/java-8-openjdk-amd64/bin/javac
           sudo ln -sf /usr/bin/python2 /usr/bin/python
+          # Jack server (cm-14.1) talks TLS 1.1, which OpenJDK 8u291+ disables by default
+          for f in /etc/java-8-openjdk/security/java.security /usr/lib/jvm/java-8-openjdk-amd64/jre/lib/security/java.security; do
+            if [ -f "$f" ]; then
+              sudo sed -i --follow-symlinks -E 's/TLSv1, TLSv1\.1, //; s/, TLSv1, TLSv1\.1//' "$f"
+            fi
+          done
           df -h
 
       - name: Restore ccache
