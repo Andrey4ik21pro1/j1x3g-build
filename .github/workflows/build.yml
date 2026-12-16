@@ -41,7 +41,7 @@ jobs:
             bc bison build-essential ccache curl flex g++-multilib gcc-multilib \
             git git-lfs gnupg gperf imagemagick libssl-dev libxml2 libxml2-utils \
             lzop pngcrush rsync schedtool squashfs-tools unzip xsltproc zip \
-            zlib1g-dev openjdk-8-jdk python2 libtinfo5
+            zlib1g-dev openjdk-8-jdk python2 libtinfo5 libncurses5 lib32ncurses5
           for pkg in lib32z1-dev lib32ncurses5-dev lib32readline-dev libncurses5-dev; do
             sudo apt-get install -y "$pkg" || echo "Optional package not available: $pkg"
           done
