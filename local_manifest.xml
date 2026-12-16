@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- j1x3g (SM-J120H) device tree (includes merged common/ tree) -->
+  <project name="Andrey4ik21pro1/android_device_samsung_j1x3g"
+           path="device/samsung/j1x3g"
+           remote="github"
+           revision="cm-14.1" />
+
+  <!-- Kernel source for j1x3g -->
+  <project name="IKGapirov/android_kernel_samsung_j1x3g"
+           path="kernel/samsung/j1x3g"
+           remote="github"
+           revision="lineage-14.1" />
+
+  <!-- Extra dependencies (from device/samsung/j1x3g/lineage.dependencies) -->
+  <project name="djeman/android_vendor_samsung_common"
+           path="vendor/samsung/common"
+           remote="github"
+           revision="cm-14.1" />
+  <!-- NOTE: djeman/android_vendor_sprd is blocked on GitHub (DMCA, Unisoc, 2026-02).
+       Mirror ReQoRB/android_vendor_sprd cm-14.1 has the required layout:
+       proprietaries/proprietaries-scx35l.mk, modules/libgpu/gpu/utgard,
+       wcn/wifi/sc2331/6.0, open-source/tools/dtbtool (dtbToolSprd). -->
+  <project name="ReQoRB/android_vendor_sprd"
+           path="vendor/sprd"
+           remote="github"
+           revision="cm-14.1" />
+  <project name="LineageOS/android_external_busybox"
+           path="external/busybox"
+           remote="github"
+           revision="cm-14.1" />
+  <project name="LineageOS/android_external_stlport"
+           path="external/stlport"
+           remote="github"
+           revision="cm-14.1" />
+  <project name="LineageOS/android_packages_apps_SamsungServiceMode"
+           path="packages/apps/SamsungServiceMode"
+           remote="github"
+           revision="cm-14.1" />
+  <project name="LineageOS/android_hardware_samsung"
+           path="hardware/samsung"
+           remote="github"
+           revision="cm-14.1" />
+  <project name="LineageOS/android_external_sony_boringssl-compat"
+           path="external/sony/boringssl-compat"
+           remote="github"
+           revision="cm-14.1" />
+  <project name="omnirom/android_bootable_recovery"
+           path="bootable/recovery-twrp"
+           remote="github"
+           revision="android-7.1" />
+
+  <!-- TODO: vendor/samsung/j1x3g blobs need to be extracted from SM-J120H stock -->
+</manifest>

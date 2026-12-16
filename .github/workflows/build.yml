@@ -1,0 +1,97 @@
+name: Build LineageOS 14.1 for j1x3g
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'local_manifest.xml'
+      - '.github/workflows/build.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+
+    steps:
+      - name: Maximize build space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 2048
+          swap-size-mb: 2048
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          remove-docker-images: 'true'
+
+      - name: Checkout CI repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex g++-multilib gcc-multilib \
+            git git-lfs gnupg gperf imagemagick libssl-dev libxml2 libxml2-utils \
+            lzop pngcrush rsync schedtool squashfs-tools unzip xsltproc zip \
+            zlib1g-dev openjdk-8-jdk python2 libtinfo5
+          for pkg in lib32z1-dev lib32ncurses5-dev lib32readline-dev libncurses5-dev; do
+            sudo apt-get install -y "$pkg" || echo "Optional package not available: $pkg"
+          done
+          sudo update-alternatives --set java /usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java
+          sudo update-alternatives --set javac /usr/lib/jvm/java-8-openjdk-amd64/bin/javac
+          sudo ln -sf /usr/bin/python2 /usr/bin/python
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: |
+            ccache-
+
+      - name: Initialize LineageOS source
+        run: |
+          mkdir -p ~/bin ~/android/lineage
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+x ~/bin/repo
+          export PATH="$HOME/bin:$PATH"
+          export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+          export USE_CCACHE=1
+          export CCACHE_DIR="$HOME/.ccache"
+          cd ~/android/lineage
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git config --global color.ui false
+          repo init --depth=1 -u https://github.com/LineageOS/android.git -b cm-14.1
+          mkdir -p .repo/local_manifests
+          cp "$GITHUB_WORKSPACE/local_manifest.xml" .repo/local_manifests/j1x3g.xml
+          repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
+
+      - name: Build LineageOS 14.1
+        run: |
+          export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+          export PATH="$HOME/bin:$PATH"
+          export USE_CCACHE=1
+          export CCACHE_DIR="$HOME/.ccache"
+          cd ~/android/lineage
+          if [ -x prebuilts/misc/linux-x86/ccache/ccache ]; then
+            prebuilts/misc/linux-x86/ccache/ccache -M 2G
+          fi
+          source build/envsetup.sh
+          lunch lineage_j1x3g-userdebug
+          mka bacon -j2
+
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-14.1-j1x3g
+          path: ~/android/lineage/out/target/product/j1x3g/lineage-14.1-*.zip
+          if-no-files-found: error
+          retention-days: 14
