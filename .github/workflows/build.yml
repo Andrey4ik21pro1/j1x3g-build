@@ -104,6 +104,12 @@ jobs:
           # flags, camera/graphics formats, ion, stagefright, wifi, bt, etc.)
           (cd device/samsung/j1x3g/common/patches && bash apply_sprd-diff.sh)
 
+          # Apply kernel patches from the device tree (SPRD ION invalidate cmd
+          # required by libion's ion_invalidate_fd).
+          for patch in device/samsung/j1x3g/common/patches/kernel/*.diff; do
+            git -C kernel/samsung/j1x3g apply "$PWD/$patch"
+          done
+
           df -h
 
       - name: Build LineageOS 14.1
