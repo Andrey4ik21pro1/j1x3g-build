@@ -82,6 +82,19 @@ jobs:
           mkdir -p .repo/local_manifests
           cp "$GITHUB_WORKSPACE/local_manifest.xml" .repo/local_manifests/j1x3g.xml
           repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
+
+          # Workaround: vendor/cmsdk/Android.mk is missing an explicit dependency
+          # of org.cyanogenmod.platform.{internal,sdk} on the R.stamp generated
+          # by org.cyanogenmod.platform-res (Manifest.java/R.java). Without it
+          # ninja can compile platform.internal before Manifest.java exists.
+          cat >> vendor/cmsdk/Android.mk <<'EOF'
+
+          # j1x3g CI workaround: make sure platform-res R.java/Manifest.java
+          # are generated before modules using them as intermediate sources.
+          $(call intermediates-dir-for,JAVA_LIBRARIES,org.cyanogenmod.platform.internal,,COMMON)/classes-full-debug.jar: $(call intermediates-dir-for,APPS,org.cyanogenmod.platform-res,,COMMON)/src/R.stamp
+          $(call intermediates-dir-for,JAVA_LIBRARIES,org.cyanogenmod.platform.sdk,,COMMON)/classes-full-debug.jar: $(call intermediates-dir-for,APPS,org.cyanogenmod.platform-res,,COMMON)/src/R.stamp
+          EOF
+
           df -h
 
       - name: Build LineageOS 14.1
