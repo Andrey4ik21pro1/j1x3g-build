@@ -100,6 +100,10 @@ jobs:
           # host tools with -fcommon.
           sed -i 's/^HOSTCFLAGS   = -Wall/HOSTCFLAGS   = -fcommon -Wall/' kernel/samsung/j1x3g/Makefile
 
+          # Apply SPRD platform patches from the device tree (gralloc usage
+          # flags, camera/graphics formats, ion, stagefright, wifi, bt, etc.)
+          (cd device/samsung/j1x3g/common/patches && bash apply_sprd-diff.sh)
+
           df -h
 
       - name: Build LineageOS 14.1
