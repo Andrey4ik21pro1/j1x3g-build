@@ -95,6 +95,11 @@ jobs:
           $(call intermediates-dir-for,JAVA_LIBRARIES,org.cyanogenmod.platform.sdk,,COMMON)/classes-full-debug.jar: $(call intermediates-dir-for,APPS,org.cyanogenmod.platform-res,,COMMON)/src/R.stamp
           EOF
 
+          # Workaround: this 3.x kernel's dtc (scripts/dtc) has a duplicate
+          # yylloc definition. Host GCC 10+ defaults to -fno-common, so build
+          # host tools with -fcommon.
+          sed -i 's/^HOSTCFLAGS   = -Wall/HOSTCFLAGS   = -fcommon -Wall/' kernel/samsung/j1x3g/Makefile
+
           df -h
 
       - name: Build LineageOS 14.1
