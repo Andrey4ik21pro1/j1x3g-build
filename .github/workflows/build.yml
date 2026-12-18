@@ -112,6 +112,11 @@ jobs:
             git -C kernel/samsung/j1x3g apply "$PWD/$patch"
           done
 
+          # The chromium-webview repo may not have the prebuilt webview.apk
+          # checked out; fetch it directly from GitHub.
+          mkdir -p external/chromium-webview/prebuilt/arm
+          curl -L -o external/chromium-webview/prebuilt/arm/webview.apk https://raw.githubusercontent.com/LineageOS/android_external_chromium-webview/main/prebuilt/arm/webview.apk
+
           df -h
 
       - name: Build LineageOS 14.1
