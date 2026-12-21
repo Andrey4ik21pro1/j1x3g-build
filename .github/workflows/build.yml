@@ -54,6 +54,7 @@ jobs:
               sudo sed -i --follow-symlinks -E 's/TLSv1, TLSv1\.1, //; s/, TLSv1, TLSv1\.1//' "$f"
             fi
           done
+
           df -h
 
       - name: Restore ccache
@@ -64,29 +65,32 @@ jobs:
           restore-keys: |
             ccache-
 
-      - name: Initialize LineageOS source
+      - name: Install repo
         run: |
-          # The maximized disk volume is mounted at $GITHUB_WORKSPACE,
-          # so the source tree must live inside the workspace.
           mkdir -p "$HOME/bin" "$GITHUB_WORKSPACE/lineage"
-          curl -s https://storage.googleapis.com/git-repo-downloads/repo > "$HOME/bin/repo"
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > "$HOME/bin/repo"
           chmod a+x "$HOME/bin/repo"
-          export PATH="$HOME/bin:$PATH"
-          export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
-          cd "$GITHUB_WORKSPACE/lineage"
+
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64" >> "$GITHUB_ENV"
+
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
           git config --global color.ui false
+
+      - name: Sync LineageOS source
+        run: |
+          cd "$GITHUB_WORKSPACE/lineage"
+
           repo init --depth=1 -u https://github.com/LineageOS/android.git -b cm-14.1
-          cp .repo/repo/repo "$HOME/bin/repo"
           mkdir -p .repo/local_manifests
           cp "$GITHUB_WORKSPACE/local_manifest.xml" .repo/local_manifests/j1x3g.xml
           repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
 
-          # Workaround: vendor/cmsdk/Android.mk is missing an explicit dependency
-          # of org.cyanogenmod.platform.{internal,sdk} on the R.stamp generated
-          # by org.cyanogenmod.platform-res (Manifest.java/R.java). Without it
-          # ninja can compile platform.internal before Manifest.java exists.
+      - name: Apply patches
+        run: |
+          cd "$GITHUB_WORKSPACE/lineage"
+
           cat >> vendor/cmsdk/Android.mk <<'EOF'
 
           # j1x3g CI workaround: make sure platform-res R.java/Manifest.java
@@ -95,40 +99,30 @@ jobs:
           $(call intermediates-dir-for,JAVA_LIBRARIES,org.cyanogenmod.platform.sdk,,COMMON)/classes-full-debug.jar: $(call intermediates-dir-for,APPS,org.cyanogenmod.platform-res,,COMMON)/src/R.stamp
           EOF
 
-          # Workaround: this 3.x kernel's dtc (scripts/dtc) has a duplicate
-          # yylloc definition. Host GCC 10+ defaults to -fno-common, so build
-          # host tools with -fcommon.
           sed -i 's/^HOSTCFLAGS   = -Wall/HOSTCFLAGS   = -fcommon -Wall/' kernel/samsung/j1x3g/Makefile
-
-          # Apply device tree patches: SPRD platform patches (gralloc usage
-          # flags, camera/graphics formats, ion, stagefright, wifi, bt, etc.)
-          # and kernel patches (SPRD ION invalidate cmd required by libion's
-          # ion_invalidate_fd; ISP bufqueue ABI header required by vendor
-          # libcamera; sprd_img.h buf_flag/width ABI).
           (cd device/samsung/j1x3g/patches && bash apply_sprd-diff.sh)
 
-          # The chromium-webview repo may not have the prebuilt webview.apk
-          # checked out; fetch it directly from GitHub.
           mkdir -p external/chromium-webview/prebuilt/arm
-          curl -L -o external/chromium-webview/prebuilt/arm/webview.apk https://raw.githubusercontent.com/LineageOS/android_external_chromium-webview/main/prebuilt/arm/webview.apk
+          curl -fsSL -o external/chromium-webview/prebuilt/arm/webview.apk \
+            https://raw.githubusercontent.com/LineageOS/android_external_chromium-webview/main/prebuilt/arm/webview.apk
 
           df -h
 
       - name: Build LineageOS 14.1
         run: |
-          export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
-          export PATH="$HOME/bin:$PATH"
           export USE_CCACHE=1
           export CCACHE_DIR="$GITHUB_WORKSPACE/.ccache"
+          export _JAVA_OPTIONS="-Xmx3g"
+          export ANDROID_JACK_VM_ARGS="-Dfile.encoding=UTF-8 -XX:+TieredCompilation -Xmx3g"
           mkdir -p "$CCACHE_DIR"
+
           cd "$GITHUB_WORKSPACE/lineage"
           if [ -x prebuilts/misc/linux-x86/ccache/ccache ]; then
             prebuilts/misc/linux-x86/ccache/ccache -M 5G
           fi
-          export _JAVA_OPTIONS="-Xmx3g"
-          export ANDROID_JACK_VM_ARGS="-Dfile.encoding=UTF-8 -XX:+TieredCompilation -Xmx3g"
-          ./prebuilts/sdk/tools/jack-admin kill-server || true
+
           free -h && df -h
+
           source build/envsetup.sh
           lunch lineage_j1x3g-userdebug
           mka bacon -j2
@@ -139,7 +133,6 @@ jobs:
           name: lineage-14.1-j1x3g
           path: ${{ github.workspace }}/lineage/out/target/product/j1x3g/lineage-14.1-*.zip
           if-no-files-found: error
-          retention-days: 14
 
       # actions/cache saves only on success; save the compiler cache even on failure
       - name: Save ccache
