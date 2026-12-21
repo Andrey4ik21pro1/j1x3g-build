@@ -17,11 +17,8 @@
            path="vendor/samsung/common"
            remote="github"
            revision="cm-14.1" />
-  <!-- NOTE: djeman/android_vendor_sprd is blocked on GitHub (DMCA, Unisoc, 2026-02).
-       Mirror ReQoRB/android_vendor_sprd cm-14.1 has the required layout:
-       proprietaries/proprietaries-scx35l.mk, modules/libgpu/gpu/utgard,
-       wcn/wifi/sc2331/6.0, open-source/tools/dtbtool (dtbToolSprd). -->
-  <project name="ReQoRB/android_vendor_sprd"
+  <!-- vendor/sprd fork with source-built HALs disabled for j1x3g -->
+  <project name="j1x3g-development/android_vendor_sprd"
            path="vendor/sprd"
            remote="github"
            revision="cm-14.1" />
