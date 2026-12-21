@@ -104,6 +104,14 @@ jobs:
           # flags, camera/graphics formats, ion, stagefright, wifi, bt, etc.)
           (cd device/samsung/j1x3g/patches && bash apply_sprd-diff.sh)
 
+          # Apply kernel patches from the device tree (SPRD ION invalidate cmd
+          # required by libion's ion_invalidate_fd; ISP bufqueue ABI header
+          # required by vendor libcamera (bufqueue ABI, sprd_img.h buf_flag/width,
+          # sprd_img_abi.diff uses LF line endings).
+          for patch in device/samsung/j1x3g/patches/kernel/*.diff; do
+            git -C kernel/samsung/j1x3g apply "$PWD/$patch"
+          done
+
           # The chromium-webview repo may not have the prebuilt webview.apk
           # checked out; fetch it directly from GitHub.
           mkdir -p external/chromium-webview/prebuilt/arm
