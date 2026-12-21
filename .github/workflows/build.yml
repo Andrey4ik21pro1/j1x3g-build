@@ -100,17 +100,12 @@ jobs:
           # host tools with -fcommon.
           sed -i 's/^HOSTCFLAGS   = -Wall/HOSTCFLAGS   = -fcommon -Wall/' kernel/samsung/j1x3g/Makefile
 
-          # Apply SPRD platform patches from the device tree (gralloc usage
+          # Apply device tree patches: SPRD platform patches (gralloc usage
           # flags, camera/graphics formats, ion, stagefright, wifi, bt, etc.)
+          # and kernel patches (SPRD ION invalidate cmd required by libion's
+          # ion_invalidate_fd; ISP bufqueue ABI header required by vendor
+          # libcamera; sprd_img.h buf_flag/width ABI).
           (cd device/samsung/j1x3g/patches && bash apply_sprd-diff.sh)
-
-          # Apply kernel patches from the device tree (SPRD ION invalidate cmd
-          # required by libion's ion_invalidate_fd; ISP bufqueue ABI header
-          # required by vendor libcamera (bufqueue ABI, sprd_img.h buf_flag/width,
-          # sprd_img_abi.diff uses LF line endings).
-          for patch in device/samsung/j1x3g/patches/kernel/*.diff; do
-            git -C kernel/samsung/j1x3g apply "$PWD/$patch"
-          done
 
           # The chromium-webview repo may not have the prebuilt webview.apk
           # checked out; fetch it directly from GitHub.
