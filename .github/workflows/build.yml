@@ -91,17 +91,9 @@ jobs:
         run: |
           cd "$GITHUB_WORKSPACE/lineage"
 
-          cat >> vendor/cmsdk/Android.mk <<'EOF'
-
-          # j1x3g CI workaround: make sure platform-res R.java/Manifest.java
-          # are generated before modules using them as intermediate sources.
-          $(call intermediates-dir-for,JAVA_LIBRARIES,org.cyanogenmod.platform.internal,,COMMON)/classes-full-debug.jar: $(call intermediates-dir-for,APPS,org.cyanogenmod.platform-res,,COMMON)/src/R.stamp
-          $(call intermediates-dir-for,JAVA_LIBRARIES,org.cyanogenmod.platform.sdk,,COMMON)/classes-full-debug.jar: $(call intermediates-dir-for,APPS,org.cyanogenmod.platform-res,,COMMON)/src/R.stamp
-          EOF
-
-          sed -i 's/^HOSTCFLAGS   = -Wall/HOSTCFLAGS   = -fcommon -Wall/' kernel/samsung/j1x3g/Makefile
           (cd device/samsung/j1x3g/patches && bash apply_sprd-diff.sh)
 
+          # webview
           mkdir -p external/chromium-webview/prebuilt/arm
           curl -fsSL -o external/chromium-webview/prebuilt/arm/webview.apk \
             https://raw.githubusercontent.com/LineageOS/android_external_chromium-webview/main/prebuilt/arm/webview.apk
