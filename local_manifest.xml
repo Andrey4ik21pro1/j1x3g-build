@@ -18,7 +18,7 @@
            remote="github"
            revision="lineage-14.1" />
 
-  <project name="Andrey4ik21pro1/android_vendor_sprd"
+  <project name="j1x3g-development/android_vendor_sprd"
            path="vendor/sprd"
            remote="github"
            revision="cm-14.1" />
