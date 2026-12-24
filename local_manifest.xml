@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!-- CI trigger: hwcomposer ABI shim (retry) -->
+  <!-- CI trigger: low ram fix and audio pop guard -->
   <!-- j1x3g (SM-J120H) device tree -->
   <project name="Andrey4ik21pro1/android_device_samsung_j1x3g"
            path="device/samsung/j1x3g"
@@ -19,7 +19,7 @@
            remote="github"
            revision="lineage-14.1" />
 
-  <project name="j1x3g-development/android_vendor_sprd"
+  <project name="Andrey4ik21pro1/android_vendor_sprd"
            path="vendor/sprd"
            remote="github"
            revision="cm-14.1" />
