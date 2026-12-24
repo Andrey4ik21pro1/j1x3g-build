@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!-- CI trigger: low ram fix and audio pop guard -->
+  <!-- CI trigger: stock J120H RIL stack -->
   <!-- j1x3g (SM-J120H) device tree -->
   <project name="Andrey4ik21pro1/android_device_samsung_j1x3g"
            path="device/samsung/j1x3g"
