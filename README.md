@@ -10,7 +10,7 @@ cd lineage
 
 ### Init:
 ```sh
-repo init --depth=1 -u https://github.com/LineageOS/android.git -b cm-14.1
+repo init --depth=1 --git-lfs -u https://github.com/LineageOS/android.git -b cm-14.1
 mkdir -p .repo/local_manifests
 cp local_manifest.xml .repo/local_manifests/j1x3g.xml
 ```
