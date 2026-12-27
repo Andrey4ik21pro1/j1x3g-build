@@ -78,11 +78,13 @@ jobs:
           git config --global user.email "actions@github.com"
           git config --global color.ui false
 
+          git lfs install
+
       - name: Sync LineageOS source
         run: |
           cd "$GITHUB_WORKSPACE/lineage"
 
-          repo init --depth=1 -u https://github.com/LineageOS/android.git -b cm-14.1
+          repo init --depth=1 --git-lfs -u https://github.com/LineageOS/android.git -b cm-14.1
           mkdir -p .repo/local_manifests
           cp "$GITHUB_WORKSPACE/local_manifest.xml" .repo/local_manifests/j1x3g.xml
           repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
@@ -92,11 +94,6 @@ jobs:
           cd "$GITHUB_WORKSPACE/lineage"
 
           (cd device/samsung/j1x3g/patches && bash apply_sprd-diff.sh)
-
-          # webview
-          mkdir -p external/chromium-webview/prebuilt/arm
-          curl -fsSL -o external/chromium-webview/prebuilt/arm/webview.apk \
-            https://raw.githubusercontent.com/LineageOS/android_external_chromium-webview/main/prebuilt/arm/webview.apk
 
           df -h
 
